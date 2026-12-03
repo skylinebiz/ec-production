@@ -76,7 +76,7 @@ function get_amount(row) {
 
     const basis = row.pay_by === "Time" ? flt(row.time) : flt(row.qty);
 
-    return basis * flt(row.rate);
+    return flt(basis * flt(row.rate), precision("amount", row));
 }
 
 
@@ -114,6 +114,13 @@ function amount_formatter(value, df, options, doc) {
 
 function update_totals(frm) {
 
+    // Totals are frozen once submitted: recomputing here would dirty the
+    // form (float noise like 3645.8999999999987 vs 3645.9), swapping the
+    // Cancel button for a failing "Update After Submit".
+    if (frm.doc.docstatus !== 0) {
+        return;
+    }
+
     let total_qty = 0;
     let total_amount = 0;
 
@@ -124,8 +131,16 @@ function update_totals(frm) {
 
     });
 
-    frm.set_value("total_qty", total_qty);
-    frm.set_value("total_amount", total_amount);
+    total_qty = flt(total_qty, precision("total_qty"));
+    total_amount = flt(total_amount, precision("total_amount"));
+
+    if (flt(frm.doc.total_qty) !== total_qty) {
+        frm.set_value("total_qty", total_qty);
+    }
+
+    if (flt(frm.doc.total_amount) !== total_amount) {
+        frm.set_value("total_amount", total_amount);
+    }
 }
 
 
