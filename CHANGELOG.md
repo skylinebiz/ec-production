@@ -4,6 +4,25 @@ All notable changes to `ec_production` are documented in this file.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 
+## [3.10.0] - 2026-12-03
+
+### Fixed
+- `EC Process Lot`: a submitted Process Lot could no longer be cancelled. Opening the form re-added
+  the row amounts in the browser, and floating-point noise was written back into Total Amount. The form then showed "Not Saved", the Cancel
+  button was replaced by Update, and Update failed with "Not allowed to change Total Amount after
+  submission". Totals are now only recalculated on drafts, never on submitted or cancelled documents.
+- `EC Process Lot`: row Amount, Total Qty and Total Amount are now rounded to the field's precision,
+  both in the form and on save.
+
+### Changed
+- **Sidebar** — the **Production Processor** page is back in the sidebar, under a new **Page**
+  section.
+
+### Upgrade notes
+- Run `bench --site <site> migrate` and `bench build --app ec_production`, then hard-refresh
+  browsers. Process Lots that were already stuck need no data fix: their saved totals are correct,
+  so reopening them after the upgrade brings the Cancel button back.
+
 ## [3.9.0] - 2026-11-19
 
 ### Changed

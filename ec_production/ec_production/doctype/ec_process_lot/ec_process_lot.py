@@ -49,8 +49,13 @@ class ECProcessLot(Document):
 			else:
 				row.amount = row.qty * row.rate
 
+			row.amount = flt(row.amount, row.precision("amount"))
+
 			self.total_qty += row.qty
 			self.total_amount += row.amount
+
+		self.total_qty = flt(self.total_qty, self.precision("total_qty"))
+		self.total_amount = flt(self.total_amount, self.precision("total_amount"))
 
 	def lock_rates(self):
 		"""
